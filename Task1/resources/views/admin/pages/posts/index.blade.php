@@ -7,7 +7,7 @@
         </x-slot:actions>
     </x-ui.page-header>
 
-    @if(count($posts) === 0)
+    @if($posts->isEmpty())
         <x-ui.card>
             <p class="text-slate-600">No posts found. Create your first post.</p>
         </x-ui.card>
@@ -24,15 +24,15 @@
             <tbody class="divide-y divide-slate-200 bg-white">
             @foreach($posts as $post)
                 <tr>
-                    <td class="px-4 py-3 align-top text-slate-700">{{ $post['id'] }}</td>
-                    <td class="px-4 py-3 align-top font-medium text-slate-900">{{ $post['title'] }}</td>
-                    <td class="px-4 py-3 align-top text-slate-600">{{ \Illuminate\Support\Str::limit($post['description'], 80) }}</td>
+                    <td class="px-4 py-3 align-top text-slate-700">{{ $post->id }}</td>
+                    <td class="px-4 py-3 align-top font-medium text-slate-900">{{ $post->title }}</td>
+                    <td class="px-4 py-3 align-top text-slate-600">{{ \Illuminate\Support\Str::limit($post->description, 80) }}</td>
                     <td class="px-4 py-3 align-top">
                         <div class="flex flex-wrap gap-2">
-                            <x-ui.button color="light" :href="route('admin.posts.show', $post['id'])">View</x-ui.button>
-                            <x-ui.button color="light" :href="route('admin.posts.edit', $post['id'])">Edit</x-ui.button>
+                            <x-ui.button color="light" :href="route('admin.posts.show', $post)">View</x-ui.button>
+                            <x-ui.button color="light" :href="route('admin.posts.edit', $post)">Edit</x-ui.button>
 
-                            <form action="{{ route('admin.posts.destroy', $post['id']) }}" method="POST" onsubmit="return confirm('Delete this post?');">
+                            <form action="{{ route('admin.posts.destroy', $post) }}" method="POST" onsubmit="return confirm('Delete this post?');">
                                 @csrf
                                 @method('DELETE')
                                 <x-ui.button type="submit" color="danger">Delete</x-ui.button>
@@ -43,5 +43,9 @@
             @endforeach
             </tbody>
         </x-ui.table>
+
+        <div class="mt-6">
+            {{ $posts->links() }}
+        </div>
     @endif
 </x-layouts.app>

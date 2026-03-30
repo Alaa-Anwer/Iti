@@ -2,32 +2,24 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\PostService;
+use App\Http\Requests\StorePostRequest;
+use App\Http\Requests\UpdatePostRequest;
+use App\Models\Post;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class PostController extends Controller
 {
-    public function __construct(
-        private readonly PostService $postService
-    ) {}
-
     public function index(): View
     {
         return view('admin.pages.posts.index', [
-            'posts' => $this->postService->all(),
+            'posts' => Post::query()->latest()->paginate(10),
         ]);
     }
 
-    public function show($id): View|RedirectResponse
+    public function show(Post $post): View
     {
-        $post = $this->postService->findById($this->normalizeId($id));
-
-        if (! $post) {
-            return $this->redirectPostNotFound();
-        }
-
         return view('admin.pages.posts.show', [
             'post' => $post,
         ]);
@@ -38,71 +30,40 @@ class PostController extends Controller
         return view('admin.pages.posts.create');
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(StorePostRequest $request): RedirectResponse
     {
-        $validated = $request->validate($this->rules());
-
-        $this->postService->create($validated);
+        Post::query()->create([
+            ...$request->validated(),
+            'user_id' => Auth::id(),
+        ]);
 
         return redirect()
             ->route('admin.posts.index')
             ->with('success', 'Post created successfully.');
     }
 
-    public function edit($id): View|RedirectResponse
+    public function edit(Post $post): View
     {
-        $post = $this->postService->findById($this->normalizeId($id));
-
-        if (! $post) {
-            return $this->redirectPostNotFound();
-        }
-
         return view('admin.pages.posts.edit', [
             'post' => $post,
         ]);
     }
 
-    public function update(Request $request, $id): RedirectResponse
+    public function update(UpdatePostRequest $request, Post $post): RedirectResponse
     {
-        $validated = $request->validate($this->rules());
-
-        if (! $this->postService->update($this->normalizeId($id), $validated)) {
-            return $this->redirectPostNotFound();
-        }
+        $post->update($request->validated());
 
         return redirect()
             ->route('admin.posts.index')
             ->with('success', 'Post updated successfully.');
     }
 
-    public function destroy($id): RedirectResponse
+    public function destroy(Post $post): RedirectResponse
     {
-        if (! $this->postService->delete($this->normalizeId($id))) {
-            return $this->redirectPostNotFound();
-        }
+        $post->delete();
 
         return redirect()
             ->route('admin.posts.index')
             ->with('success', 'Post deleted successfully.');
-    }
-
-    private function rules(): array
-    {
-        return [
-            'title' => ['required', 'min:3'],
-            'description' => ['required', 'min:5'],
-        ];
-    }
-
-    private function redirectPostNotFound(): RedirectResponse
-    {
-        return redirect()
-            ->route('admin.posts.index')
-            ->with('error', 'Post not found.');
-    }
-
-    private function normalizeId(mixed $id): int
-    {
-        return max((int) $id, 0);
     }
 }

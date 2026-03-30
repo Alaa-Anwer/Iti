@@ -1,13 +1,13 @@
 <x-forms.input
     name="title"
     label="Title"
-    :value="$post['title'] ?? ''"
+    :value="$post->title ?? ''"
     required
 />
 
 <x-forms.textarea
     name="description"
     label="Description"
-    :value="$post['description'] ?? ''"
+    :value="$post->description ?? ''"
     required
 />
